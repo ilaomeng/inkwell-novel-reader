@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0820" />
+  <title>Inkwell · 小说详情</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <a class="nav__brand" href="../index.html">Inkwell</a>
+    <div class="nav__links">
+      <a href="../index.html">← 全部故事</a>
+    </div>
+  </nav>
+
+  <main id="root" class="container"></main>
+
+  <footer class="footer">© 2026 Inkwell · 一个互动叙事实验</footer>
+
+  <script type="module">
+    import { getNovel } from '../assets/api.js';
+    import { NovelCover, Loading, ErrorState } from '../assets/components.js';
+
+    const root = document.getElementById('root');
+    const id = new URLSearchParams(location.search).get('id') || 'midnight-library';
+
+    root.innerHTML = `<div class="state"><div class="state__spinner"></div>正在打开书页…</div>`;
+
+    try {
+      const novel = await getNovel(id);
+      document.title = `${novel.title} · Inkwell`;
+
+      root.innerHTML = `
+        <section class="detail">
+          ${NovelCover(novel, 'large')}
+          <div class="detail__info">
+            <div class="detail__meta">${escape(novel.author)} 著 · ${novel.scene_count} 节 · 约 ${novel.minutes} 分钟</div>
+            <h1 class="detail__title">${escape(novel.title)}</h1>
+            <div class="detail__tagline">"${escape(novel.tagline)}"</div>
+            <p class="detail__intro">${escape(novel.intro)}</p>
+
+            <div class="detail__stats">
+              <div class="stat">
+                <div class="stat__label">章节</div>
+                <div class="stat__value">${novel.scene_count}</div>
+              </div>
+              <div class="stat">
+                <div class="stat__label">时长</div>
+                <div class="stat__value">${novel.minutes} 分</div>
+              </div>
+              <div class="stat">
+                <div class="stat__label">类型</div>
+                <div class="stat__value">${(novel.tags || [])[0] || '—'}</div>
+              </div>
+            </div>
+
+            <div class="hero__cta">
+              <a class="btn btn--primary" href="./reader.html?id=${encodeURIComponent(novel.id)}">开始阅读 →</a>
+              <a class="btn btn--ghost" href="../index.html">回到首页</a>
+            </div>
+          </div>
+        </section>
+      `;
+    } catch (err) {
+      root.innerHTML = ErrorState(err);
+    }
+
+    function escape(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+  </script>
+</body>
+</html>
