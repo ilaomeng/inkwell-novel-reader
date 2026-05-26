@@ -6,15 +6,22 @@
  */
 
 export function NovelCard(novel) {
+  // hash 路由由外层 JS 接管,这里 href 给一个 fallback(无 JS 时也能跳)
+  const isSoon = !!novel.__soon;
+  const href = isSoon ? '#' : `#/novel/${encodeURIComponent(novel.id)}`;
+  const meta = isSoon
+    ? `<div class="card__author">${escape(novel.author)} · 敬请期待</div>`
+    : `<div class="card__author">${escape(novel.author)} 著 · ${novel.scene_count || '—'} 节 · 约 ${novel.minutes || '—'} 分钟</div>`;
   return `
-    <a class="card" href="./pages/detail.html?id=${encodeURIComponent(novel.id)}">
+    <a class="card ${isSoon ? 'card--soon' : ''}" href="${href}" data-novel-id="${escape(novel.id)}">
       <div class="card__cover" style="background:${novel.cover_gradient}">
-        <div class="card__cover-glyph">MIDNIGHT · LIBRARY</div>
+        <div class="card__cover-glyph">${isSoon ? 'COMING SOON' : 'MIDNIGHT · LIBRARY'}</div>
         <div class="card__cover-title">${escape(novel.title)}</div>
+        ${isSoon ? '<div class="card__cover-soon">敬请期待</div>' : ''}
       </div>
       <div class="card__body">
         <div class="card__title">${escape(novel.title)}</div>
-        <div class="card__author">${escape(novel.author)} 著 · ${novel.scene_count} 节 · 约 ${novel.minutes} 分钟</div>
+        ${meta}
         <div class="card__intro">${escape(novel.intro)}</div>
         <div class="card__tags">${(novel.tags || []).map(t => `<span class="tag">${escape(t)}</span>`).join('')}</div>
       </div>

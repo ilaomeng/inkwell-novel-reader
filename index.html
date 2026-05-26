@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0c0820" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>午夜图书馆 · Inkwell</title>
-  <meta name="description" content="在一座只在午夜出现的图书馆里,你只能翻开一本书。" />
+  <title>Inkwell · 一本只读一次的书</title>
+  <meta name="description" content="Inkwell —— 面向全球读者的互动小说平台。每翻一页,都是一场抉择。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -18,55 +18,96 @@
 
 <body class="h5">
 
-  <!-- ============ 封面 ============ -->
-  <section id="cover" class="panel panel--cover active" data-panel="cover">
-    <div class="cover__bg">
+  <!-- ╔══════════════════════════════╗
+       ║   Panel 1 · 首页              ║
+       ╚══════════════════════════════╝ -->
+  <section id="home" class="panel panel--home" data-panel="home">
+    <div class="home__bg">
       <div class="cover__orb"></div>
       <div class="cover__orb cover__orb--2"></div>
       <div class="cover__grain"></div>
     </div>
-    <div class="cover__inner">
-      <div class="cover__brand">INKWELL · 互动小说</div>
-      <h1 class="cover__title" id="coverTitle">午夜图书馆</h1>
-      <div class="cover__author" id="coverAuthor">匿名 · 著</div>
-      <p class="cover__tagline" id="coverTagline">"只在午夜出现,只读一次的书。"</p>
-      <div class="cover__meta" id="coverMeta">5 节 · 约 6 分钟</div>
-      <button class="cover__cta" id="enterBtn">
-        <span class="cover__cta-text">推开那扇门</span>
-        <span class="cover__cta-arrow">→</span>
-      </button>
-      <div class="cover__hint">轻触屏幕翻页 · 左右滑动也行</div>
-    </div>
+
+    <header class="home__nav">
+      <div class="home__brand">
+        <span class="home__brand-mark"></span>
+        <span class="home__brand-name">Inkwell</span>
+      </div>
+      <nav class="home__links">
+        <a href="#stories">故事</a>
+        <a href="#creators">创作者</a>
+      </nav>
+    </header>
+
+    <main class="home__main">
+      <section class="home__hero">
+        <div class="home__eyebrow">INTERACTIVE NOVEL · 互动小说平台</div>
+        <h1 class="home__title">每翻开一页,<br/>都是一场抉择。</h1>
+        <p class="home__slogan">
+          在 Inkwell,故事不再是被讲述的,而是被走过的。<br/>
+          文字、声音、画面与你的选择,构成一段只属于你的旅程。
+        </p>
+        <a class="home__cta" href="#stories" id="exploreBtn">
+          <span>开始第一本</span>
+          <span class="cover__cta-arrow">↓</span>
+        </a>
+      </section>
+
+      <section class="home__stories" id="stories">
+        <div class="home__section-head">
+          <h2 class="home__section-title">本期上新<small>FEATURED · 每周三次更新</small></h2>
+        </div>
+        <div class="home__grid" id="novelGrid">
+          <div class="state"><div class="state__spinner"></div>正在从图书馆取书…</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home__footer">
+      © 2026 Inkwell · 数据通过 Supabase REST 加载 · Crafted with ❤️ & Claude
+    </footer>
   </section>
 
-  <!-- ============ 阅读舞台 ============ -->
-  <section id="stage" class="panel panel--reader" data-panel="reader">
+  <!-- ╔══════════════════════════════╗
+       ║   Panel 2 · 小说详情          ║
+       ╚══════════════════════════════╝ -->
+  <section id="detail" class="panel panel--detail" data-panel="detail">
+    <header class="topbar topbar--solid">
+      <button class="topbar__icon" data-nav="home" aria-label="返回首页">‹</button>
+      <div class="topbar__title">小说详情</div>
+      <span style="width:38px"></span>
+    </header>
 
-    <!-- 顶栏 -->
+    <main class="detail__main" id="detailMain">
+      <div class="state"><div class="state__spinner"></div>正在打开书页…</div>
+    </main>
+  </section>
+
+  <!-- ╔══════════════════════════════╗
+       ║   Panel 3 · 沉浸式阅读器       ║
+       ╚══════════════════════════════╝ -->
+  <section id="reader" class="panel panel--reader" data-panel="reader">
+
     <header class="topbar" id="topbar">
-      <button class="topbar__icon" id="exitBtn" aria-label="回到封面">‹</button>
+      <button class="topbar__icon" data-nav="detail" aria-label="返回详情">‹</button>
       <div class="topbar__title" id="topbarTitle">午夜图书馆</div>
       <button class="topbar__icon" id="ttsBtn" aria-label="朗读">🔊</button>
     </header>
 
-    <!-- 进度条 -->
     <div class="topbar__progress"><div class="topbar__progress-bar" id="progressBar"></div></div>
 
-    <!-- 翻页舞台 -->
     <main class="page" id="page">
       <div class="page__inner" id="pageInner">
         <div class="state"><div class="state__spinner"></div>正在召唤故事…</div>
       </div>
     </main>
 
-    <!-- 底栏 -->
     <footer class="bottombar" id="bottombar">
       <button class="bottombar__nav" id="prevBtn">‹ 上一页</button>
       <span class="bottombar__counter" id="counter">— / —</span>
       <button class="bottombar__nav" id="nextBtn">下一页 ›</button>
     </footer>
 
-    <!-- 手势区(透明,捕获点击,左 1/3 上一页 / 右 2/3 下一页,中间显隐 UI) -->
     <div class="tap" id="tapLeft"></div>
     <div class="tap tap--center" id="tapCenter"></div>
     <div class="tap" id="tapRight"></div>
@@ -74,90 +115,154 @@
   </section>
 
   <script type="module">
-    import { getNovel, listScenes } from './assets/api.js';
-    import { Scene, Ending, ErrorState } from './assets/components.js';
+    import { listNovels, getNovel, listScenes } from './assets/api.js';
+    import { NovelCard, NovelCover, Scene, Ending, Loading, ErrorState } from './assets/components.js';
 
-    const NOVEL_ID = 'midnight-library';
-
-    /* ---------- DOM 引用 ---------- */
-    const cover = document.getElementById('cover');
-    const stage = document.getElementById('stage');
-    const pageInner = document.getElementById('pageInner');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const counter = document.getElementById('counter');
-    const progressBar = document.getElementById('progressBar');
-    const enterBtn = document.getElementById('enterBtn');
-    const exitBtn = document.getElementById('exitBtn');
-    const ttsBtn = document.getElementById('ttsBtn');
-    const topbar = document.getElementById('topbar');
-    const bottombar = document.getElementById('bottombar');
-    const topbarTitle = document.getElementById('topbarTitle');
-    const tapLeft = document.getElementById('tapLeft');
-    const tapRight = document.getElementById('tapRight');
-    const tapCenter = document.getElementById('tapCenter');
-
-    /* ---------- 状态 ---------- */
-    let novel = null;
+    /* ============== 状态 ============== */
+    let novels = [];
+    let currentNovel = null;
     let scenes = [];
     let index = 0;
     let uiVisible = true;
     let animating = false;
+    let utterance = null;
+    let hideTimer = null;
 
-    /* ---------- 数据加载 ---------- */
-    try {
-      [novel, scenes] = await Promise.all([getNovel(NOVEL_ID), listScenes(NOVEL_ID)]);
-      // 用真实数据回填封面(以防 Supabase 返回更新)
-      document.getElementById('coverTitle').textContent   = novel.title;
-      document.getElementById('coverAuthor').textContent  = `${novel.author} · 著`;
-      document.getElementById('coverTagline').textContent = `"${novel.tagline || ''}"`;
-      document.getElementById('coverMeta').textContent    = `${novel.scene_count || scenes.length} 节 · 约 ${novel.minutes || 6} 分钟`;
-      topbarTitle.textContent = novel.title;
-      // 支持深链:?scene=N 直接进入指定节,跳过封面
-      const startScene = parseInt(new URLSearchParams(location.search).get('scene') || '0', 10);
-      if (startScene >= 1) {
-        index = Math.min(startScene - 1, scenes.length - 1);
-        enterReader(false);
+    /* ============== DOM 引用 ============== */
+    const panels = {
+      home:   document.getElementById('home'),
+      detail: document.getElementById('detail'),
+      reader: document.getElementById('reader'),
+    };
+    const novelGrid = document.getElementById('novelGrid');
+    const detailMain = document.getElementById('detailMain');
+    const pageInner = document.getElementById('pageInner');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    const topbarTitle = document.getElementById('topbarTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const ttsBtn = document.getElementById('ttsBtn');
+    const topbar = document.getElementById('topbar');
+    const bottombar = document.getElementById('bottombar');
+    const tapLeft = document.getElementById('tapLeft');
+    const tapRight = document.getElementById('tapRight');
+    const tapCenter = document.getElementById('tapCenter');
+
+    /* ============== 路由(hash) ============== */
+    // 支持的 URL 形式:
+    //   #/                          → 首页
+    //   #/novel/midnight-library    → 详情
+    //   #/read/midnight-library     → 阅读器(从头读)
+    //   #/read/midnight-library/3   → 阅读器(深链第 3 节)
+    async function route() {
+      const hash = location.hash.replace(/^#\/?/, '');
+      const parts = hash.split('/').filter(Boolean);
+
+      if (parts.length === 0) {
+        return showPanel('home');
       }
-    } catch (err) {
-      pageInner.innerHTML = ErrorState(err);
-      enterReader(false);
+      if (parts[0] === 'novel' && parts[1]) {
+        return openDetail(parts[1]);
+      }
+      if (parts[0] === 'read' && parts[1]) {
+        const scene = parts[2] ? parseInt(parts[2], 10) : 1;
+        return openReader(parts[1], scene);
+      }
+      showPanel('home');
     }
+    window.addEventListener('hashchange', route);
 
-    /* ---------- 封面 → 阅读器 切换 ---------- */
-    function enterReader(animated = true) {
-      if (animated) cover.classList.add('leaving');
-      setTimeout(() => {
-        cover.classList.remove('active');
-        cover.classList.remove('leaving');
-        stage.classList.add('active');
-        render();
-        autoHideUI();
-      }, animated ? 700 : 0);
-    }
-
-    function exitReader() {
+    function showPanel(name) {
+      Object.entries(panels).forEach(([n, el]) => {
+        el.classList.toggle('active', n === name);
+      });
       stopTTS();
-      stage.classList.remove('active');
-      cover.classList.add('active');
-      cover.classList.add('returning');
-      setTimeout(() => cover.classList.remove('returning'), 700);
+      if (name === 'reader') autoHideUI();
+      window.scrollTo(0, 0);
     }
 
-    enterBtn.addEventListener('click', () => enterReader(true));
-    exitBtn.addEventListener('click', exitReader);
+    /* ============== 首页 · 加载小说列表 ============== */
+    async function loadHome() {
+      try {
+        novels = await listNovels();
+        // 至少 1 本真实数据 + 几张"敬请期待"占位卡(让首页有内容感)
+        const placeholders = [
+          { id: '__soon_1', __soon: true, title: '回声街', author: '即将上线', intro: '你在这条街上反复经过同一家咖啡馆,直到有一天,那个总坐窗边的人对你笑了。', cover_gradient: 'linear-gradient(135deg, #1c2540 0%, #2d4a6b 100%)', tags: ['都市','悬疑'] },
+          { id: '__soon_2', __soon: true, title: '海与回信', author: '即将上线', intro: '七年里你给一个海里的瓶子写信,你以为没人会读。直到那天瓶子漂回来了——里面装着别人写给你的信。', cover_gradient: 'linear-gradient(135deg, #0d2e3d 0%, #1d556e 100%)', tags: ['治愈','奇幻'] },
+        ];
+        const cards = [...novels.map(NovelCard), ...placeholders.map(NovelCard)];
+        novelGrid.innerHTML = cards.join('');
+        // 把卡片的 <a> 拦截改成 hash 路由(不真的跳页)
+        novelGrid.querySelectorAll('.card').forEach(a => {
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            const novelId = a.dataset.novelId;
+            if (a.classList.contains('card--soon')) {
+              toast('这本小说还在路上 ☕'); return;
+            }
+            location.hash = `#/novel/${encodeURIComponent(novelId)}`;
+          });
+        });
+      } catch (err) {
+        novelGrid.innerHTML = ErrorState(err);
+      }
+    }
 
-    /* ---------- 翻页渲染 ---------- */
+    /* ============== 详情 panel ============== */
+    async function openDetail(id) {
+      showPanel('detail');
+      detailMain.innerHTML = Loading('正在打开书页…');
+      try {
+        const novel = await getNovel(id);
+        document.title = `${novel.title} · Inkwell`;
+        detailMain.innerHTML = `
+          <div class="detail__h5">
+            ${NovelCover(novel, 'large')}
+            <div class="detail__meta">${escape(novel.author)} · 著  ·  ${novel.scene_count || 5} 节  ·  约 ${novel.minutes || 6} 分钟</div>
+            <h1 class="detail__title">${escape(novel.title)}</h1>
+            <div class="detail__tagline">"${escape(novel.tagline || '')}"</div>
+            <p class="detail__intro">${escape(novel.intro)}</p>
+            <div class="detail__tags">
+              ${(novel.tags || []).map(t => `<span class="tag">${escape(t)}</span>`).join('')}
+            </div>
+            <div class="detail__cta-row">
+              <a class="btn btn--primary detail__cta" href="#/read/${encodeURIComponent(novel.id)}">
+                开始阅读 <span class="cover__cta-arrow">→</span>
+              </a>
+              <a class="btn btn--ghost" href="#/">回到首页</a>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        detailMain.innerHTML = ErrorState(err);
+      }
+    }
+
+    /* ============== 阅读器 panel ============== */
+    async function openReader(id, startScene = 1) {
+      showPanel('reader');
+      pageInner.innerHTML = Loading('正在召唤故事…');
+      try {
+        if (!currentNovel || currentNovel.id !== id) {
+          [currentNovel, scenes] = await Promise.all([getNovel(id), listScenes(id)]);
+          topbarTitle.textContent = currentNovel.title;
+        }
+        index = Math.min(Math.max(startScene - 1, 0), scenes.length - 1);
+        render();
+      } catch (err) {
+        pageInner.innerHTML = ErrorState(err);
+      }
+    }
+
+    /* ============== 阅读器:翻页渲染 ============== */
     function render(direction = 1) {
       stopTTS();
       const isEnding = index >= scenes.length;
-
-      // 离场动画
       pageInner.classList.add(direction > 0 ? 'leaving-left' : 'leaving-right');
-
       setTimeout(() => {
         if (isEnding) {
-          pageInner.innerHTML = Ending(novel);
+          pageInner.innerHTML = Ending(currentNovel);
           counter.textContent = `${scenes.length} / ${scenes.length}`;
           progressBar.style.width = '100%';
           ttsBtn.style.opacity = '0.2';
@@ -173,15 +278,12 @@
           nextBtn.textContent = index === scenes.length - 1 ? '抵达结局 ✨' : '下一页 ›';
         }
         prevBtn.disabled = index === 0;
-        // 入场动画
         pageInner.classList.remove('leaving-left', 'leaving-right');
         pageInner.classList.add(direction > 0 ? 'entering-right' : 'entering-left');
-        // 同步 URL
-        const url = new URL(location.href);
-        if (isEnding) url.searchParams.set('scene', 'end');
-        else url.searchParams.set('scene', String(index + 1));
-        history.replaceState(null, '', url.toString());
-        // 重置滚动
+        // 把当前节同步进 hash(可分享)
+        if (!isEnding) {
+          history.replaceState(null, '', `#/read/${encodeURIComponent(currentNovel.id)}/${index + 1}`);
+        }
         pageInner.scrollTop = 0;
         setTimeout(() => pageInner.classList.remove('entering-right', 'entering-left'), 50);
         animating = false;
@@ -199,70 +301,68 @@
 
     prevBtn.addEventListener('click', () => turn(-1));
     nextBtn.addEventListener('click', () => turn(1));
-
-    /* ---------- 点击区域翻页(H5 经典三段式) ---------- */
     tapLeft.addEventListener('click',  () => turn(-1));
     tapRight.addEventListener('click', () => turn(1));
     tapCenter.addEventListener('click', () => toggleUI());
 
-    /* ---------- 触摸滑动手势(全局绑 body,封面/阅读器都生效) ---------- */
+    /* ============== Ending 按钮(restart / home) ============== */
+    pageInner.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      e.stopPropagation();
+      const a = btn.dataset.action;
+      if (a === 'restart') {
+        index = 0;
+        nextBtn.disabled = false;
+        ttsBtn.style.opacity = '';
+        ttsBtn.style.pointerEvents = '';
+        render(-1);
+        autoHideUI();
+      } else if (a === 'home') {
+        location.hash = '#/';
+      }
+    });
+
+    /* ============== 全局 data-nav 返回路由 ============== */
+    document.body.addEventListener('click', (e) => {
+      const back = e.target.closest('[data-nav]');
+      if (!back) return;
+      const dest = back.dataset.nav;
+      location.hash = dest === 'home' ? '#/' : `#/novel/${encodeURIComponent(currentNovel?.id || 'midnight-library')}`;
+    });
+
+    /* ============== 触摸手势(只在 reader 翻页,首页/详情正常滚动) ============== */
     let touchStartX = 0, touchStartY = 0, touchStartT = 0;
-    document.body.addEventListener('touchstart', (e) => {
+    panels.reader.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
       touchStartT = Date.now();
     }, { passive: true });
 
-    document.body.addEventListener('touchend', (e) => {
+    panels.reader.addEventListener('touchend', (e) => {
       if (e.changedTouches.length !== 1) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
       const dt = Date.now() - touchStartT;
-      // 横向滑动 > 50px,纵向位移 < 80px,时长 < 700ms,认作翻页
       if (Math.abs(dx) > 50 && Math.abs(dy) < 80 && dt < 700) {
-        const direction = dx < 0 ? 1 : -1;
-        // 在封面页:左滑(direction=1)进入阅读,右滑无效
-        if (cover.classList.contains('active')) {
-          if (direction > 0) enterReader(true);
-        } else {
-          turn(direction);
-        }
+        turn(dx < 0 ? 1 : -1);
       }
     }, { passive: true });
 
-    /* ---------- Ending 画面按钮事件委托(restart / home) ---------- */
-    pageInner.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-action]');
-      if (!btn) return;
-      e.stopPropagation();
-      const action = btn.dataset.action;
-      if (action === 'restart') {
-        index = 0;
-        nextBtn.disabled = false;
-        ttsBtn.style.opacity = '';
-        ttsBtn.style.pointerEvents = '';
-        render(-1);   // 从结束画面"倒着"翻回第一节,视觉更顺
-        autoHideUI();
-      } else if (action === 'home') {
-        index = 0;
-        exitReader();
-      }
-    });
-
-    /* ---------- 键盘 ---------- */
+    /* ============== 键盘 ============== */
     document.addEventListener('keydown', (e) => {
-      if (cover.classList.contains('active')) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterReader(true); }
-        return;
+      const cur = Object.entries(panels).find(([_, el]) => el.classList.contains('active'))?.[0];
+      if (cur === 'reader') {
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); turn(1); }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); turn(-1); }
+        if (e.key === 'Escape')     { location.hash = `#/novel/${encodeURIComponent(currentNovel?.id || 'midnight-library')}`; }
+      } else if (cur === 'detail') {
+        if (e.key === 'Escape') location.hash = '#/';
       }
-      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); turn(1); }
-      if (e.key === 'ArrowLeft')  { e.preventDefault(); turn(-1); }
-      if (e.key === 'Escape')     { exitReader(); }
     });
 
-    /* ---------- UI 自动隐藏 ---------- */
-    let hideTimer;
+    /* ============== 阅读器 UI 自动隐藏 ============== */
     function autoHideUI() {
       clearTimeout(hideTimer);
       showUI();
@@ -283,12 +383,11 @@
       else autoHideUI();
     }
 
-    /* ---------- TTS ---------- */
-    let utterance = null;
+    /* ============== TTS ============== */
     ttsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (ttsBtn.classList.contains('playing')) { stopTTS(); return; }
-      if (!('speechSynthesis' in window)) { alert('当前浏览器不支持语音朗读'); return; }
+      if (!('speechSynthesis' in window)) { toast('当前浏览器不支持语音朗读'); return; }
       const scene = scenes[index];
       if (!scene) return;
       utterance = new SpeechSynthesisUtterance(scene.text.replace(/\n+/g, '。 '));
@@ -304,6 +403,27 @@
       ttsBtn.classList.remove('playing');
     }
     window.addEventListener('beforeunload', stopTTS);
+
+    /* ============== Toast ============== */
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+      setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 1800);
+    }
+
+    /* ============== escape ============== */
+    function escape(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    /* ============== 启动 ============== */
+    await loadHome();
+    route();
   </script>
 </body>
 </html>
