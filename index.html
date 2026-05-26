@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0820" />
+  <title>Inkwell · 一本只读一次的书</title>
+  <meta name="description" content="Inkwell 是一个面向全球读者的互动小说平台。文字、声音、画面与你的选择，构成一段只属于你的旅程。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav__brand">Inkwell</div>
+    <div class="nav__links">
+      <a href="#stories">故事</a>
+      <a href="#about">关于</a>
+      <a href="#creators">创作者</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <span class="hero__eyebrow">INTERACTIVE NOVEL · 互动小说平台</span>
+    <h1 class="hero__title">每翻开一页，<br/>都是一场抉择。</h1>
+    <p class="hero__slogan">
+      在 Inkwell，故事不再是被讲述的，而是被走过的。<br/>
+      文字、声音、画面与你的选择，构成一段只属于你的旅程。
+    </p>
+    <div class="hero__cta">
+      <a class="btn btn--primary" href="#stories">开始第一本 →</a>
+      <a class="btn btn--ghost" href="#creators">成为创作者</a>
+    </div>
+  </header>
+
+  <main id="stories" class="container section">
+    <div class="section__head">
+      <h2 class="section__title">
+        本期上新
+        <small>FEATURED · 每周三次更新</small>
+      </h2>
+      <a class="section__more" href="#">查看全部 →</a>
+    </div>
+    <div id="novelGrid" class="novel-grid"></div>
+  </main>
+
+  <footer class="footer">
+    © 2026 Inkwell · Crafted with ❤️ & AI · 数据通过 API 加载，方便切换 Supabase 后端
+  </footer>
+
+  <script type="module">
+    import { listNovels } from './assets/api.js';
+    import { NovelCard, Loading, ErrorState } from './assets/components.js';
+
+    const grid = document.getElementById('novelGrid');
+    grid.innerHTML = Loading('正在从图书馆取书…');
+
+    try {
+      const novels = await listNovels();
+      grid.innerHTML = novels.map(NovelCard).join('');
+    } catch (err) {
+      grid.innerHTML = ErrorState(err);
+    }
+  </script>
+</body>
+</html>
