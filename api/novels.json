@@ -1,0 +1,14 @@
+[
+  {
+    "id": "midnight-library",
+    "title": "午夜图书馆",
+    "author": "匿名",
+    "intro": "在一座只在午夜出现的图书馆里，你只能翻开一本书。你选择了那本最不起眼的旧笔记本——里面写满了你遗忘的记忆，而最后一页，是空白的。",
+    "tagline": "只在午夜出现，只读一次的书。",
+    "tags": ["悬疑", "治愈", "互动叙事"],
+    "cover_gradient": "linear-gradient(135deg, #1a1033 0%, #2d1b4e 40%, #4a2c6d 100%)",
+    "cover_accent": "#e9c46a",
+    "scene_count": 5,
+    "minutes": 6
+  }
+]
