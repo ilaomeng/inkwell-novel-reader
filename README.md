@@ -5,9 +5,13 @@
 
 ## 🔗 在线访问
 
-- **🌐 部署 URL**：https://frolicking-salmiakki-80ed03.netlify.app/
-- **📦 仓库**：https://gitee.com/ioldmeng/inkwell-novel-reader
-- **🗄 数据后端**：Supabase（`dzoeugpfrsldlgxhbnwv.supabase.co`，公开读策略，前端直连 REST）
+| 资源 | 链接 |
+|------|------|
+| 🌐 **主部署 (GitHub Pages,自动同步)** | https://ilaomeng.github.io/inkwell-novel-reader/ |
+| 🌐 备份部署 (Netlify Drop) | https://frolicking-salmiakki-80ed03.netlify.app/ |
+| 📦 GitHub 仓库 | https://github.com/ilaomeng/inkwell-novel-reader |
+| 📦 Gitee 仓库 (国内访问) | https://gitee.com/ioldmeng/inkwell-novel-reader |
+| 🗄 数据后端 | Supabase `dzoeugpfrsldlgxhbnwv.supabase.co` (公开读策略,前端直连 REST) |
 
 ---
 
