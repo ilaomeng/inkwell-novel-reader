@@ -45,14 +45,15 @@ export function Scene(scene, index, total) {
 }
 
 export function Ending(novel) {
+  // 用 data-action 让外层脚本统一接管,避免硬编码路由(H5 单页不再有独立 reader.html)
   return `
     <section class="ending">
       <div class="ending__glyph">終</div>
       <h1 class="ending__title">故事结束</h1>
-      <p class="ending__line">"愿你也找到那本只属于自己的笔记本，<br/>在最后一页，写下你想写的字。"</p>
+      <p class="ending__line">"愿你也找到那本只属于自己的笔记本,<br/>在最后一页,写下你想写的字。"</p>
       <div class="ending__actions">
-        <a class="btn btn--primary" href="./reader.html?id=${encodeURIComponent(novel.id)}">↻ 再读一遍</a>
-        <a class="btn btn--ghost" href="../index.html">回到首页</a>
+        <button class="btn btn--primary" data-action="restart">↻ 再读一遍</button>
+        <button class="btn btn--ghost"   data-action="home">回到封面</button>
       </div>
     </section>
   `;

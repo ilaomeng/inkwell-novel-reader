@@ -205,25 +205,50 @@
     tapRight.addEventListener('click', () => turn(1));
     tapCenter.addEventListener('click', () => toggleUI());
 
-    /* ---------- 触摸滑动手势 ---------- */
+    /* ---------- 触摸滑动手势(全局绑 body,封面/阅读器都生效) ---------- */
     let touchStartX = 0, touchStartY = 0, touchStartT = 0;
-    stage.addEventListener('touchstart', (e) => {
+    document.body.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
       touchStartT = Date.now();
     }, { passive: true });
 
-    stage.addEventListener('touchend', (e) => {
+    document.body.addEventListener('touchend', (e) => {
       if (e.changedTouches.length !== 1) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
       const dt = Date.now() - touchStartT;
-      // 横向滑动 > 60px,纵向位移 < 80px,时长 < 600ms,认作翻页
-      if (Math.abs(dx) > 60 && Math.abs(dy) < 80 && dt < 600) {
-        turn(dx < 0 ? 1 : -1);
+      // 横向滑动 > 50px,纵向位移 < 80px,时长 < 700ms,认作翻页
+      if (Math.abs(dx) > 50 && Math.abs(dy) < 80 && dt < 700) {
+        const direction = dx < 0 ? 1 : -1;
+        // 在封面页:左滑(direction=1)进入阅读,右滑无效
+        if (cover.classList.contains('active')) {
+          if (direction > 0) enterReader(true);
+        } else {
+          turn(direction);
+        }
       }
     }, { passive: true });
+
+    /* ---------- Ending 画面按钮事件委托(restart / home) ---------- */
+    pageInner.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      e.stopPropagation();
+      const action = btn.dataset.action;
+      if (action === 'restart') {
+        index = 0;
+        nextBtn.disabled = false;
+        ttsBtn.style.opacity = '';
+        ttsBtn.style.pointerEvents = '';
+        render(-1);   // 从结束画面"倒着"翻回第一节,视觉更顺
+        autoHideUI();
+      } else if (action === 'home') {
+        index = 0;
+        exitReader();
+      }
+    });
 
     /* ---------- 键盘 ---------- */
     document.addEventListener('keydown', (e) => {
