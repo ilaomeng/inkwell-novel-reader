@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0820" />
+  <title>阅读 · Inkwell</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body class="reader">
+  <header class="reader__header">
+    <a class="reader__back" href="./detail.html" id="backLink">← 返回详情</a>
+    <div class="reader__title" id="readerTitle">…</div>
+    <button class="reader__tts" id="ttsBtn" title="朗读本节" aria-label="朗读">🔊</button>
+  </header>
+
+  <div class="reader__progress"><div class="reader__progress-bar" id="progressBar" style="width:0%"></div></div>
+
+  <main class="reader__stage" id="stage"></main>
+
+  <footer class="reader__controls">
+    <button class="reader__nav" id="prevBtn">← 上一页</button>
+    <span class="reader__counter" id="counter">— / —</span>
+    <button class="reader__nav" id="nextBtn">下一页 →</button>
+  </footer>
+
+  <script type="module">
+    import { getNovel, listScenes } from '../assets/api.js';
+    import { Scene, Ending, Loading, ErrorState } from '../assets/components.js';
+
+    const stage = document.getElementById('stage');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    const titleEl = document.getElementById('readerTitle');
+    const backLink = document.getElementById('backLink');
+    const ttsBtn = document.getElementById('ttsBtn');
+
+    const id = new URLSearchParams(location.search).get('id') || 'midnight-library';
+    backLink.href = `./detail.html?id=${encodeURIComponent(id)}`;
+
+    stage.innerHTML = Loading('正在召唤故事…');
+
+    let novel, scenes, index = 0;
+    let utterance = null;
+
+    try {
+      [novel, scenes] = await Promise.all([getNovel(id), listScenes(id)]);
+      titleEl.textContent = novel.title;
+      // 从 URL 读起始页(支持深链)
+      const startScene = parseInt(new URLSearchParams(location.search).get('scene') || '1', 10);
+      index = Math.min(Math.max(startScene - 1, 0), scenes.length - 1);
+      render();
+    } catch (err) {
+      stage.innerHTML = ErrorState(err);
+      return;
+    }
+
+    function render() {
+      stopTTS();
+      if (index >= scenes.length) {
+        stage.innerHTML = Ending(novel);
+        counter.textContent = `${scenes.length} / ${scenes.length}`;
+        progressBar.style.width = '100%';
+        prevBtn.disabled = false;
+        nextBtn.disabled = true;
+        ttsBtn.style.display = 'none';
+        return;
+      }
+      const scene = scenes[index];
+      stage.innerHTML = Scene(scene, index, scenes.length);
+      counter.textContent = `${index + 1} / ${scenes.length}`;
+      progressBar.style.width = `${((index + 1) / scenes.length) * 100}%`;
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = false;
+      nextBtn.textContent = index === scenes.length - 1 ? '抵达结局 ✨' : '下一页 →';
+      ttsBtn.style.display = '';
+      // 滚到顶
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // 同步 URL，方便分享深链
+      const url = new URL(location.href);
+      url.searchParams.set('scene', String(index + 1));
+      history.replaceState(null, '', url.toString());
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (index > 0) { index--; render(); }
+      else if (index === 0) { /* no-op */ }
+    });
+    nextBtn.addEventListener('click', () => {
+      if (index < scenes.length) { index++; render(); }
+    });
+
+    // 键盘左右键翻页 —— 阅读体验加分
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); if (!nextBtn.disabled) nextBtn.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); if (!prevBtn.disabled) prevBtn.click(); }
+    });
+
+    // 简易 TTS(浏览器原生 SpeechSynthesis,中文支持视系统而定)
+    ttsBtn.addEventListener('click', () => {
+      if (ttsBtn.classList.contains('playing')) { stopTTS(); return; }
+      if (!('speechSynthesis' in window)) { alert('当前浏览器不支持语音朗读 😢'); return; }
+      const scene = scenes[index];
+      if (!scene) return;
+      utterance = new SpeechSynthesisUtterance(scene.text.replace(/\n+/g, '。 '));
+      utterance.lang = 'zh-CN';
+      utterance.rate = 0.95;
+      utterance.pitch = 1.0;
+      utterance.onend = () => ttsBtn.classList.remove('playing');
+      utterance.onerror = () => ttsBtn.classList.remove('playing');
+      ttsBtn.classList.add('playing');
+      speechSynthesis.speak(utterance);
+    });
+
+    function stopTTS() {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      ttsBtn.classList.remove('playing');
+    }
+
+    // 离开页面停止朗读
+    window.addEventListener('beforeunload', stopTTS);
+  </script>
+</body>
+</html>
