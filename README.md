@@ -3,6 +3,12 @@
 > 一个面向全球读者的互动叙事平台原型 —— 4 小时实战挑战交付物。
 > 设计语言：**午夜书卷**（Midnight Bookroll）—— 深紫底色、金色点缀、衬线为骨、毛玻璃为肤。
 
+## 🔗 在线访问
+
+- **🌐 部署 URL**：https://frolicking-salmiakki-80ed03.netlify.app/
+- **📦 仓库**：https://gitee.com/ioldmeng/inkwell-novel-reader
+- **🗄 数据后端**：Supabase（`dzoeugpfrsldlgxhbnwv.supabase.co`，公开读策略，前端直连 REST）
+
 ---
 
 ## ✨ 三个页面
