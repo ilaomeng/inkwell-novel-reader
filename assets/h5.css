@@ -1,0 +1,378 @@
+/* =================================================================
+   h5.css —— 单页沉浸式阅读器(覆盖 / 增量样式)
+   全屏 panel + 自动隐藏 UI + 翻页动画 + 触摸手势 + 安全区适配
+   ================================================================= */
+
+html, body.h5 {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+body.h5 {
+  background: var(--bg-0);
+}
+
+/* ---------- 通用 panel ---------- */
+.panel {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  background: var(--bg-0);
+}
+.panel.active { display: flex; }
+
+/* =================================================================
+   一、封面
+   ================================================================= */
+.panel--cover {
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  padding: env(safe-area-inset-top) 28px env(safe-area-inset-bottom);
+  animation: cover-enter 1.2s var(--ease) both;
+}
+.panel--cover.leaving { animation: cover-leave 700ms var(--ease) both; }
+.panel--cover.returning { animation: cover-enter 700ms var(--ease) both; }
+
+@keyframes cover-enter {
+  from { opacity: 0; transform: scale(1.04); filter: blur(8px); }
+  to   { opacity: 1; transform: scale(1);    filter: blur(0); }
+}
+@keyframes cover-leave {
+  from { opacity: 1; transform: scale(1);    filter: blur(0); }
+  to   { opacity: 0; transform: scale(0.96); filter: blur(8px); }
+}
+
+/* 背景层:两个移动的光球 + 颗粒 */
+.cover__bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(76,53,138,0.45), transparent 70%),
+    linear-gradient(180deg, #0c0820 0%, #14102e 100%);
+  pointer-events: none;
+}
+.cover__orb {
+  position: absolute;
+  width: 520px; height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(233,196,106,0.35) 0%, rgba(233,196,106,0) 65%);
+  top: -120px; left: -120px;
+  animation: orb-drift 14s ease-in-out infinite alternate;
+  filter: blur(20px);
+}
+.cover__orb--2 {
+  background: radial-gradient(circle, rgba(179,136,255,0.40) 0%, rgba(179,136,255,0) 65%);
+  top: auto; left: auto;
+  bottom: -160px; right: -120px;
+  animation-duration: 18s;
+  animation-direction: alternate-reverse;
+}
+@keyframes orb-drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(60px, 80px) scale(1.1); }
+}
+.cover__grain {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.cover__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cover__brand {
+  font-size: 11px;
+  letter-spacing: 0.45em;
+  color: var(--gold);
+  margin-bottom: 36px;
+  opacity: 0.9;
+  padding: 6px 14px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 999px;
+  background: var(--gold-soft);
+}
+.cover__title {
+  font-family: var(--font-serif);
+  font-size: clamp(48px, 14vw, 78px);
+  font-weight: 600;
+  line-height: 1.1;
+  margin-bottom: 18px;
+  background: linear-gradient(180deg, var(--ink-1) 0%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.04em;
+}
+.cover__author {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--ink-3);
+  letter-spacing: 0.2em;
+  margin-bottom: 28px;
+}
+.cover__tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--ink-2);
+  font-size: 17px;
+  line-height: 1.9;
+  margin-bottom: 14px;
+  max-width: 360px;
+}
+.cover__meta {
+  font-size: 12px;
+  color: var(--ink-3);
+  letter-spacing: 0.15em;
+  margin-bottom: 44px;
+}
+.cover__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 36px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--font-serif);
+  letter-spacing: 0.15em;
+  background: linear-gradient(135deg, var(--gold) 0%, #f4a261 100%);
+  color: #1a0f00;
+  box-shadow: 0 14px 40px -10px rgba(233, 196, 106, 0.55);
+  transition: transform 280ms var(--ease), box-shadow 280ms var(--ease);
+  animation: pulse-glow 2.4s ease-in-out infinite;
+}
+.cover__cta:active { transform: scale(0.96); }
+.cover__cta-arrow { font-size: 18px; transition: transform 280ms; }
+.cover__cta:hover .cover__cta-arrow { transform: translateX(4px); }
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 14px 40px -10px rgba(233, 196, 106, 0.55); }
+  50%      { box-shadow: 0 18px 56px -8px rgba(233, 196, 106, 0.85); }
+}
+
+.cover__hint {
+  margin-top: 28px;
+  font-size: 12px;
+  color: var(--ink-3);
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+  animation: fade-pulse 3s ease-in-out infinite;
+}
+@keyframes fade-pulse {
+  0%, 100% { opacity: 0.4; }
+  50%      { opacity: 0.85; }
+}
+
+/* =================================================================
+   二、阅读器(reader panel)
+   ================================================================= */
+.panel--reader {
+  background:
+    radial-gradient(1000px 700px at 50% -10%, rgba(179, 136, 255, 0.08), transparent 70%),
+    var(--bg-0);
+}
+
+/* ---- 顶栏(沉浸式,可隐藏) ---- */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  z-index: 20;
+  background: linear-gradient(180deg, rgba(12,8,32,0.85) 0%, rgba(12,8,32,0) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 300ms var(--ease), opacity 300ms;
+}
+.topbar.hidden { transform: translateY(-100%); opacity: 0; }
+
+.topbar__icon {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  color: var(--ink-1);
+  font-size: 20px;
+  transition: all 200ms;
+}
+.topbar__icon:active { transform: scale(0.92); background: var(--gold-soft); }
+.topbar__icon.playing {
+  background: var(--gold);
+  color: var(--bg-0);
+  animation: pulse 1.5s infinite;
+}
+.topbar__title {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--ink-2);
+  letter-spacing: 0.15em;
+}
+
+/* ---- 进度条 ---- */
+.topbar__progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: rgba(255,255,255,0.04);
+  z-index: 21;
+}
+.topbar__progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transition: width 500ms var(--ease);
+  box-shadow: 0 0 12px rgba(233, 196, 106, 0.7);
+}
+
+/* ---- 翻页舞台 ---- */
+.page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 64px 24px 80px;
+  padding-top: calc(env(safe-area-inset-top) + 64px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 80px);
+}
+.page__inner {
+  width: 100%;
+  max-width: 640px;
+  max-height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  transition: transform 220ms var(--ease), opacity 220ms;
+}
+.page__inner::-webkit-scrollbar { display: none; }
+
+.page__inner.leaving-left   { transform: translateX(-30px); opacity: 0; }
+.page__inner.leaving-right  { transform: translateX( 30px); opacity: 0; }
+.page__inner.entering-right { animation: enter-right 460ms var(--ease) both; }
+.page__inner.entering-left  { animation: enter-left  460ms var(--ease) both; }
+
+@keyframes enter-right {
+  from { opacity: 0; transform: translateX(40px); filter: blur(4px); }
+  to   { opacity: 1; transform: translateX(0);    filter: blur(0); }
+}
+@keyframes enter-left {
+  from { opacity: 0; transform: translateX(-40px); filter: blur(4px); }
+  to   { opacity: 1; transform: translateX(0);     filter: blur(0); }
+}
+
+/* H5 下的场景排版:略放大留白 */
+.panel--reader .scene__chapter {
+  font-size: 11px;
+  letter-spacing: 0.5em;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.panel--reader .scene__title {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 8vw, 48px);
+  margin-bottom: 28px;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+}
+.panel--reader .scene__text {
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 4.5vw, 19px);
+  line-height: 2.15;
+  color: var(--ink-1);
+}
+
+/* ---- 底栏(可隐藏) ---- */
+.bottombar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px calc(env(safe-area-inset-bottom) + 14px);
+  z-index: 20;
+  background: linear-gradient(0deg, rgba(12,8,32,0.85) 0%, rgba(12,8,32,0) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 300ms var(--ease), opacity 300ms;
+}
+.bottombar.hidden { transform: translateY(100%); opacity: 0; }
+
+.bottombar__nav {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  font-size: 13px;
+  transition: all 200ms;
+}
+.bottombar__nav:active:not(:disabled) {
+  background: var(--gold-soft);
+  border-color: var(--gold-soft);
+  color: var(--gold);
+  transform: scale(0.96);
+}
+.bottombar__nav:disabled { opacity: 0.3; pointer-events: none; }
+
+.bottombar__counter {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  color: var(--ink-3);
+  letter-spacing: 0.2em;
+}
+
+/* ---- 手势捕获区 ---- */
+.tap {
+  position: fixed;
+  top: 0; bottom: 0;
+  width: 30%;
+  z-index: 5;
+}
+#tapLeft  { left: 0; }
+#tapRight { right: 0; }
+.tap--center {
+  left: 30%; right: 30%;
+  width: auto;
+}
+
+/* ---- 结束画面在 H5 中的微调 ---- */
+.panel--reader .ending { padding: 0; }
+.panel--reader .ending__glyph { font-size: clamp(64px, 18vw, 96px); }
+.panel--reader .ending__title { font-size: clamp(36px, 9vw, 54px); }
+
+/* ---- 加载/错误 ---- */
+.panel--reader .state {
+  padding: 60px 20px;
+  color: var(--ink-3);
+  font-family: var(--font-serif);
+}
+
+/* ---- 大屏:展开成"书页"质感 ---- */
+@media (min-width: 900px) {
+  .page__inner {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 100%);
+    padding: 56px 64px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .tap { display: none; }  /* 桌面端关掉点击翻页,避免误触按钮 */
+}

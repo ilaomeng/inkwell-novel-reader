@@ -2,67 +2,283 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#0c0820" />
-  <title>Inkwell · 一本只读一次的书</title>
-  <meta name="description" content="Inkwell 是一个面向全球读者的互动小说平台。文字、声音、画面与你的选择，构成一段只属于你的旅程。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>午夜图书馆 · Inkwell</title>
+  <meta name="description" content="在一座只在午夜出现的图书馆里,你只能翻开一本书。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/styles.css" />
+  <link rel="stylesheet" href="./assets/h5.css" />
   <script src="./assets/config.js"></script>
 </head>
-<body>
-  <nav class="nav">
-    <div class="nav__brand">Inkwell</div>
-    <div class="nav__links">
-      <a href="#stories">故事</a>
-      <a href="#about">关于</a>
-      <a href="#creators">创作者</a>
-    </div>
-  </nav>
 
-  <header class="hero">
-    <span class="hero__eyebrow">INTERACTIVE NOVEL · 互动小说平台</span>
-    <h1 class="hero__title">每翻开一页，<br/>都是一场抉择。</h1>
-    <p class="hero__slogan">
-      在 Inkwell，故事不再是被讲述的，而是被走过的。<br/>
-      文字、声音、画面与你的选择，构成一段只属于你的旅程。
-    </p>
-    <div class="hero__cta">
-      <a class="btn btn--primary" href="#stories">开始第一本 →</a>
-      <a class="btn btn--ghost" href="#creators">成为创作者</a>
-    </div>
-  </header>
+<body class="h5">
 
-  <main id="stories" class="container section">
-    <div class="section__head">
-      <h2 class="section__title">
-        本期上新
-        <small>FEATURED · 每周三次更新</small>
-      </h2>
-      <a class="section__more" href="#">查看全部 →</a>
+  <!-- ============ 封面 ============ -->
+  <section id="cover" class="panel panel--cover active" data-panel="cover">
+    <div class="cover__bg">
+      <div class="cover__orb"></div>
+      <div class="cover__orb cover__orb--2"></div>
+      <div class="cover__grain"></div>
     </div>
-    <div id="novelGrid" class="novel-grid"></div>
-  </main>
+    <div class="cover__inner">
+      <div class="cover__brand">INKWELL · 互动小说</div>
+      <h1 class="cover__title" id="coverTitle">午夜图书馆</h1>
+      <div class="cover__author" id="coverAuthor">匿名 · 著</div>
+      <p class="cover__tagline" id="coverTagline">"只在午夜出现,只读一次的书。"</p>
+      <div class="cover__meta" id="coverMeta">5 节 · 约 6 分钟</div>
+      <button class="cover__cta" id="enterBtn">
+        <span class="cover__cta-text">推开那扇门</span>
+        <span class="cover__cta-arrow">→</span>
+      </button>
+      <div class="cover__hint">轻触屏幕翻页 · 左右滑动也行</div>
+    </div>
+  </section>
 
-  <footer class="footer">
-    © 2026 Inkwell · Crafted with ❤️ & AI · 数据通过 API 加载，方便切换 Supabase 后端
-  </footer>
+  <!-- ============ 阅读舞台 ============ -->
+  <section id="stage" class="panel panel--reader" data-panel="reader">
+
+    <!-- 顶栏 -->
+    <header class="topbar" id="topbar">
+      <button class="topbar__icon" id="exitBtn" aria-label="回到封面">‹</button>
+      <div class="topbar__title" id="topbarTitle">午夜图书馆</div>
+      <button class="topbar__icon" id="ttsBtn" aria-label="朗读">🔊</button>
+    </header>
+
+    <!-- 进度条 -->
+    <div class="topbar__progress"><div class="topbar__progress-bar" id="progressBar"></div></div>
+
+    <!-- 翻页舞台 -->
+    <main class="page" id="page">
+      <div class="page__inner" id="pageInner">
+        <div class="state"><div class="state__spinner"></div>正在召唤故事…</div>
+      </div>
+    </main>
+
+    <!-- 底栏 -->
+    <footer class="bottombar" id="bottombar">
+      <button class="bottombar__nav" id="prevBtn">‹ 上一页</button>
+      <span class="bottombar__counter" id="counter">— / —</span>
+      <button class="bottombar__nav" id="nextBtn">下一页 ›</button>
+    </footer>
+
+    <!-- 手势区(透明,捕获点击,左 1/3 上一页 / 右 2/3 下一页,中间显隐 UI) -->
+    <div class="tap" id="tapLeft"></div>
+    <div class="tap tap--center" id="tapCenter"></div>
+    <div class="tap" id="tapRight"></div>
+
+  </section>
 
   <script type="module">
-    import { listNovels } from './assets/api.js';
-    import { NovelCard, Loading, ErrorState } from './assets/components.js';
+    import { getNovel, listScenes } from './assets/api.js';
+    import { Scene, Ending, ErrorState } from './assets/components.js';
 
-    const grid = document.getElementById('novelGrid');
-    grid.innerHTML = Loading('正在从图书馆取书…');
+    const NOVEL_ID = 'midnight-library';
 
+    /* ---------- DOM 引用 ---------- */
+    const cover = document.getElementById('cover');
+    const stage = document.getElementById('stage');
+    const pageInner = document.getElementById('pageInner');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const counter = document.getElementById('counter');
+    const progressBar = document.getElementById('progressBar');
+    const enterBtn = document.getElementById('enterBtn');
+    const exitBtn = document.getElementById('exitBtn');
+    const ttsBtn = document.getElementById('ttsBtn');
+    const topbar = document.getElementById('topbar');
+    const bottombar = document.getElementById('bottombar');
+    const topbarTitle = document.getElementById('topbarTitle');
+    const tapLeft = document.getElementById('tapLeft');
+    const tapRight = document.getElementById('tapRight');
+    const tapCenter = document.getElementById('tapCenter');
+
+    /* ---------- 状态 ---------- */
+    let novel = null;
+    let scenes = [];
+    let index = 0;
+    let uiVisible = true;
+    let animating = false;
+
+    /* ---------- 数据加载 ---------- */
     try {
-      const novels = await listNovels();
-      grid.innerHTML = novels.map(NovelCard).join('');
+      [novel, scenes] = await Promise.all([getNovel(NOVEL_ID), listScenes(NOVEL_ID)]);
+      // 用真实数据回填封面(以防 Supabase 返回更新)
+      document.getElementById('coverTitle').textContent   = novel.title;
+      document.getElementById('coverAuthor').textContent  = `${novel.author} · 著`;
+      document.getElementById('coverTagline').textContent = `"${novel.tagline || ''}"`;
+      document.getElementById('coverMeta').textContent    = `${novel.scene_count || scenes.length} 节 · 约 ${novel.minutes || 6} 分钟`;
+      topbarTitle.textContent = novel.title;
+      // 支持深链:?scene=N 直接进入指定节,跳过封面
+      const startScene = parseInt(new URLSearchParams(location.search).get('scene') || '0', 10);
+      if (startScene >= 1) {
+        index = Math.min(startScene - 1, scenes.length - 1);
+        enterReader(false);
+      }
     } catch (err) {
-      grid.innerHTML = ErrorState(err);
+      pageInner.innerHTML = ErrorState(err);
+      enterReader(false);
     }
+
+    /* ---------- 封面 → 阅读器 切换 ---------- */
+    function enterReader(animated = true) {
+      if (animated) cover.classList.add('leaving');
+      setTimeout(() => {
+        cover.classList.remove('active');
+        cover.classList.remove('leaving');
+        stage.classList.add('active');
+        render();
+        autoHideUI();
+      }, animated ? 700 : 0);
+    }
+
+    function exitReader() {
+      stopTTS();
+      stage.classList.remove('active');
+      cover.classList.add('active');
+      cover.classList.add('returning');
+      setTimeout(() => cover.classList.remove('returning'), 700);
+    }
+
+    enterBtn.addEventListener('click', () => enterReader(true));
+    exitBtn.addEventListener('click', exitReader);
+
+    /* ---------- 翻页渲染 ---------- */
+    function render(direction = 1) {
+      stopTTS();
+      const isEnding = index >= scenes.length;
+
+      // 离场动画
+      pageInner.classList.add(direction > 0 ? 'leaving-left' : 'leaving-right');
+
+      setTimeout(() => {
+        if (isEnding) {
+          pageInner.innerHTML = Ending(novel);
+          counter.textContent = `${scenes.length} / ${scenes.length}`;
+          progressBar.style.width = '100%';
+          ttsBtn.style.opacity = '0.2';
+          ttsBtn.style.pointerEvents = 'none';
+          nextBtn.disabled = true;
+        } else {
+          pageInner.innerHTML = Scene(scenes[index], index, scenes.length);
+          counter.textContent = `${index + 1} / ${scenes.length}`;
+          progressBar.style.width = `${((index + 1) / scenes.length) * 100}%`;
+          ttsBtn.style.opacity = '';
+          ttsBtn.style.pointerEvents = '';
+          nextBtn.disabled = false;
+          nextBtn.textContent = index === scenes.length - 1 ? '抵达结局 ✨' : '下一页 ›';
+        }
+        prevBtn.disabled = index === 0;
+        // 入场动画
+        pageInner.classList.remove('leaving-left', 'leaving-right');
+        pageInner.classList.add(direction > 0 ? 'entering-right' : 'entering-left');
+        // 同步 URL
+        const url = new URL(location.href);
+        if (isEnding) url.searchParams.set('scene', 'end');
+        else url.searchParams.set('scene', String(index + 1));
+        history.replaceState(null, '', url.toString());
+        // 重置滚动
+        pageInner.scrollTop = 0;
+        setTimeout(() => pageInner.classList.remove('entering-right', 'entering-left'), 50);
+        animating = false;
+      }, 220);
+    }
+
+    function turn(direction) {
+      if (animating) return;
+      if (direction > 0 && index >= scenes.length) return;
+      if (direction < 0 && index === 0) return;
+      animating = true;
+      index += direction;
+      render(direction);
+    }
+
+    prevBtn.addEventListener('click', () => turn(-1));
+    nextBtn.addEventListener('click', () => turn(1));
+
+    /* ---------- 点击区域翻页(H5 经典三段式) ---------- */
+    tapLeft.addEventListener('click',  () => turn(-1));
+    tapRight.addEventListener('click', () => turn(1));
+    tapCenter.addEventListener('click', () => toggleUI());
+
+    /* ---------- 触摸滑动手势 ---------- */
+    let touchStartX = 0, touchStartY = 0, touchStartT = 0;
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartT = Date.now();
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dt = Date.now() - touchStartT;
+      // 横向滑动 > 60px,纵向位移 < 80px,时长 < 600ms,认作翻页
+      if (Math.abs(dx) > 60 && Math.abs(dy) < 80 && dt < 600) {
+        turn(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    /* ---------- 键盘 ---------- */
+    document.addEventListener('keydown', (e) => {
+      if (cover.classList.contains('active')) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterReader(true); }
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); turn(1); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); turn(-1); }
+      if (e.key === 'Escape')     { exitReader(); }
+    });
+
+    /* ---------- UI 自动隐藏 ---------- */
+    let hideTimer;
+    function autoHideUI() {
+      clearTimeout(hideTimer);
+      showUI();
+      hideTimer = setTimeout(hideUI, 3500);
+    }
+    function showUI() {
+      uiVisible = true;
+      topbar.classList.remove('hidden');
+      bottombar.classList.remove('hidden');
+    }
+    function hideUI() {
+      uiVisible = false;
+      topbar.classList.add('hidden');
+      bottombar.classList.add('hidden');
+    }
+    function toggleUI() {
+      if (uiVisible) { clearTimeout(hideTimer); hideUI(); }
+      else autoHideUI();
+    }
+
+    /* ---------- TTS ---------- */
+    let utterance = null;
+    ttsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (ttsBtn.classList.contains('playing')) { stopTTS(); return; }
+      if (!('speechSynthesis' in window)) { alert('当前浏览器不支持语音朗读'); return; }
+      const scene = scenes[index];
+      if (!scene) return;
+      utterance = new SpeechSynthesisUtterance(scene.text.replace(/\n+/g, '。 '));
+      utterance.lang = 'zh-CN';
+      utterance.rate = 0.95;
+      utterance.onend   = () => ttsBtn.classList.remove('playing');
+      utterance.onerror = () => ttsBtn.classList.remove('playing');
+      ttsBtn.classList.add('playing');
+      speechSynthesis.speak(utterance);
+    });
+    function stopTTS() {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      ttsBtn.classList.remove('playing');
+    }
+    window.addEventListener('beforeunload', stopTTS);
   </script>
 </body>
 </html>
